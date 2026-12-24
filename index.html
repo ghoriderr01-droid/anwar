@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b6e69">
+<title>أنوار التلاوة</title>
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#102a2b;--line:#d5e3e0;--acc:#0b6e69;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1b1d;--card:#13282a;--ink:#e6f0ee;--line:#244042;--acc:#5cc2b4;--on:#06201e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Geeza Pro",serif;padding:env(safe-area-inset-top) 0 24px}
+body.open{padding-bottom:200px}
+header{max-width:640px;margin:auto;padding:16px}
+h1{margin:0 0 12px;font-size:1.8rem;text-align:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
+.tabs button{flex:1 1 30%}
+.on{background:var(--acc)!important;color:var(--on)!important}
+input{width:100%}
+ol{list-style:none;max-width:640px;margin:auto;padding:0 16px}
+li button{width:100%;text-align:right;margin-bottom:6px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center}
+audio{width:100%;max-width:640px}
+.nav{display:flex;gap:8px;justify-content:center;margin-top:6px}
+body{--r:#0b6e69}
+header{max-width:none;padding:0 0 4px}
+.hero{background:linear-gradient(160deg,var(--r),#14213d);color:#fff;text-align:center;padding:22px 16px;border-radius:0 0 50% 50%/0 0 36px 36px;margin-bottom:14px}
+.hero h1{color:#ffe08a;font-size:2.3rem;margin:0}
+.star{color:#ffe08a;letter-spacing:10px}
+.ded{margin:12px auto 0;max-width:520px;border:2px double #ffe08a;border-radius:18px;padding:10px;line-height:1.9}
+.tabs,#q{max-width:608px;margin-inline:auto}
+.tabs{padding:0 16px}
+#q{display:block;width:calc(100% - 32px);border:2px solid var(--r)}
+.tabs button{background:var(--c);color:#fff;border:3px solid transparent;font-size:.9rem}
+.tabs button b{display:block;font-size:1.8rem}
+.tabs button.on{background:var(--c)!important;color:#fff!important;border-color:#ffd54a;box-shadow:0 0 14px var(--c)}
+li button{border-right:8px solid var(--r);border-radius:16px}
+li button::before{content:"۞ ";color:#d4a017}
+li button.on{background:var(--r)!important;color:#fff!important}
+footer{border-top:4px solid var(--r)}
+</style>
+</head>
+<body>
+<header>
+<div class="hero"><div class="star">✦ ☪ ✦</div><h1>أنوار التلاوة</h1><div>القرآن الكريم</div>
+<p class="ded">🤲 جعلتُ هذا العمل صدقةً جاريةً عن أبي (الصديق مصطفى إبراهيم) رحمه الله وغفر له، وعن كل متابعي قناتي على واتساب</p></div>
+<div class="tabs" id="tabs"></div>
+<input id="q" type="search" placeholder="ابحث عن سورة" aria-label="ابحث عن سورة">
+</header>
+<ol id="list"></ol>
+<p style="text-align:center;line-height:1.9">تم التطوير بواسطة غازي الصديق<br><span dir="ltr">Developed by Ghazi Al-Siddiq</span></p>
+<footer hidden>
+<div id="now" aria-live="polite">اختر سورة للاستماع</div>
+<audio id="a" controls></audio>
+<div class="nav"><a id="dl" target="_blank" rel="noopener" hidden>تنزيل السورة</a></div>
+<div class="nav"><button id="prev">السابقة</button><button id="next">التالية</button></div>
+</footer>
+<script>
+const N="الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(",");
+const all=N.map((_,i)=>i+1);
+const R=[
+{name:"عبدالرحمن السديس",key:"/sds/",url:"https://server11.mp3quran.net/sds/",s:all},
+{name:"نورين محمد صديق",key:"nourin_siddig",url:"https://server16.mp3quran.net/nourin_siddig/Rewayat-Aldori-A-n-Abi-Amr/",s:all},
+{name:"الزين محمد أحمد",key:"/alzain/",url:"https://server9.mp3quran.net/alzain/",s:all},
+{name:"عبدالباسط عبدالصمد",match:"عبدالباسط",url:"",s:all},
+{name:"عفيف محمد تاج",url:"https://archive.org/download/018_20221109/",s:[1,2,12,18,19,30,31,36,44,48,49,52,55,58,59,67,68,84,91,93,97,112]},
+{name:"ماهر المعيقلي",match:"المعيقلي",url:"https://server12.mp3quran.net/maher/",s:all},
+{name:"عبدالرحمن مسعد",match:"مسعد",url:"",s:all},
+{name:"مشاري راشد العفاسي",key:"/afs/",url:"https://server8.mp3quran.net/afs/",s:all},
+{name:"ياسر الدوسري",key:"/yasser/",url:"https://server11.mp3quran.net/yasser/",s:all}];
+let r=0,cur=null;
+[["🕋","#0b6e69"],["🌙","#5b3a99"],["🌿","#2f7d32"],["⭐","#a85d00"],["📖","#1d5fa8"],["🕌","#a3284f"],["💎","#00798c"],["🌸","#8e2c8e"],["🌅","#8a4b32"]].forEach((v,i)=>{R[i].icon=v[0];R[i].color=v[1]});
+const $=id=>document.getElementById(id);
+function draw(){
+  $("tabs").innerHTML="";document.body.style.setProperty("--r",R[r].color);
+  R.forEach((x,i)=>{if(!x.url)return;const b=document.createElement("button");b.innerHTML="<b>"+x.icon+"</b>"+x.name;b.style.setProperty("--c",x.color);b.className=i==r?"on":"";b.onclick=()=>{r=i;document.querySelector("footer").hidden=false;document.body.classList.add("open");draw()};$("tabs").append(b)});
+  $("list").innerHTML="";
+  R[r].s.filter(n=>N[n-1].includes($("q").value.trim())).forEach(n=>{
+    const li=document.createElement("li"),b=document.createElement("button");
+    b.textContent=n+". "+N[n-1];
+    if(cur&&cur.r==r&&cur.n==n)b.className="on";
+    b.onclick=()=>play(r,n);li.append(b);$("list").append(li)});
+}
+function play(i,n){
+  if(!R[i].url){$("now").textContent="تلاوات هذا القارئ لم تُحمَّل. اتصل بالإنترنت وأعد فتح التطبيق.";return}
+  cur={r:i,n};
+  $("now").textContent="سورة "+N[n-1]+"، "+R[i].name;
+  $("a").src=R[i].url+String(n).padStart(3,"0")+".mp3";
+  $("dl").href=$("a").src;$("dl").hidden=false;
+  $("a").play().catch(()=>{});
+  draw();
+}
+function step(d){if(!cur)return;const s=R[cur.r].s,n=s[s.indexOf(cur.n)+d];if(n)play(cur.r,n)}
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+$("a").onended=()=>step(1);
+$("a").onerror=()=>$("now").textContent="تعذّر تشغيل السورة. تأكد من الإنترنت أو جرّب سورة أخرى.";
+$("q").oninput=draw;
+draw();
+fetch("https://mp3quran.net/api/v3/reciters?language=ar").then(x=>x.json()).then(d=>{
+  const m=d.reciters.flatMap(x=>x.moshaf.map(y=>({...y,who:x.name.replace(/\s/g,"")})));
+  R.forEach(x=>{const f=m.find(y=>x.key?y.server.includes(x.key):y.who.includes(x.match));if(f){x.url=f.server;x.s=f.surah_list.split(",").map(Number)}});
+  draw();
+}).catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
