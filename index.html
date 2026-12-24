@@ -54,7 +54,7 @@ footer{border-top:4px solid var(--r)}
 <footer hidden>
 <div id="now" aria-live="polite">اختر سورة للاستماع</div>
 <audio id="a" controls></audio>
-<div class="nav"><a id="dl" target="_blank" rel="noopener" hidden>تنزيل السورة</a></div>
+<div class="nav"><button id="save" hidden>📥 حفظ للاستماع بدون إنترنت</button><button id="saveall">⬇️ حفظ كل سور القارئ</button></div>
 <div class="nav"><button id="prev">السابقة</button><button id="next">التالية</button></div>
 </footer>
 <script>
@@ -83,12 +83,51 @@ function draw(){
     if(cur&&cur.r==r&&cur.n==n)b.className="on";
     b.onclick=()=>play(r,n);li.append(b);$("list").append(li)});
 }
+async function mark(u){
+  const b=$("save");b.hidden=!window.caches;if(b.hidden)return;
+  const has=await caches.match(u);
+  if(u!==$("a").src)return;
+  b.textContent=has?"✅ محفوظة، تعمل بدون إنترنت":"📥 حفظ للاستماع بدون إنترنت";b.disabled=!!has;
+}
+$("save").onclick=async()=>{
+  const u=$("a").src,b=$("save");b.disabled=true;b.textContent="جارٍ الحفظ…";
+  try{
+    let res;try{res=await fetch(u)}catch(e){res=await fetch(u,{mode:"no-cors"})}
+    if(res.type!=="opaque"&&!res.ok)throw 0;
+    await (await caches.open("quran-audio")).put(u,res);
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+    mark(u);
+  }catch(e){b.disabled=false;b.textContent="تعذّر الحفظ، حاول مرة أخرى"}
+};
+async function keep(u){
+  const c=await caches.open("quran-audio");
+  if(await c.match(u))return;
+  let res;try{res=await fetch(u)}catch(e){res=await fetch(u,{mode:"no-cors"})}
+  if(res.type!=="opaque"&&!res.ok)throw 0;
+  await c.put(u,res);
+}
+let busy=false,stop=false;
+$("saveall").onclick=async()=>{
+  const b=$("saveall");
+  if(busy){stop=true;return}
+  const x=R[r];
+  if(!x.url||!window.caches)return;
+  if(!confirm("حفظ كل السور يستهلك إنترنت ومساحة كبيرة (قد تتجاوز 1 جيجابايت). يفضّل عبر الواي فاي. هل تتابع؟"))return;
+  busy=true;stop=false;let done=0,fail=0;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  for(const n of x.s){
+    if(stop||fail>2)break;
+    b.textContent="⏹ إيقاف ("+done+"/"+x.s.length+") "+x.name;
+    try{await keep(x.url+String(n).padStart(3,"0")+".mp3");done++;fail=0}catch(e){fail++}
+  }
+  busy=false;b.textContent=done==x.s.length?"✅ حُفظت كل سور "+x.name:"حُفظ "+done+" من "+x.s.length+"، اضغط للمتابعة";
+};
 function play(i,n){
   if(!R[i].url){$("now").textContent="تلاوات هذا القارئ لم تُحمَّل. اتصل بالإنترنت وأعد فتح التطبيق.";return}
   cur={r:i,n};
   $("now").textContent="سورة "+N[n-1]+"، "+R[i].name;
   $("a").src=R[i].url+String(n).padStart(3,"0")+".mp3";
-  $("dl").href=$("a").src;$("dl").hidden=false;
+  mark($("a").src);
   $("a").play().catch(()=>{});
   draw();
 }
@@ -99,9 +138,11 @@ $("a").onended=()=>step(1);
 $("a").onerror=()=>$("now").textContent="تعذّر تشغيل السورة. تأكد من الإنترنت أو جرّب سورة أخرى.";
 $("q").oninput=draw;
 draw();
+try{JSON.parse(localStorage.getItem("reciters")||"[]").forEach((v,i)=>{if(v&&R[i]&&!R[i].url&&v.url){R[i].url=v.url;R[i].s=v.s}});draw()}catch(e){}
 fetch("https://mp3quran.net/api/v3/reciters?language=ar").then(x=>x.json()).then(d=>{
   const m=d.reciters.flatMap(x=>x.moshaf.map(y=>({...y,who:x.name.replace(/\s/g,"")})));
   R.forEach(x=>{const f=m.find(y=>x.key?y.server.includes(x.key):y.who.includes(x.match));if(f){x.url=f.server;x.s=f.surah_list.split(",").map(Number)}});
+  try{localStorage.setItem("reciters",JSON.stringify(R.map(x=>({url:x.url,s:x.s}))))}catch(e){}
   draw();
 }).catch(()=>{});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
