@@ -116,13 +116,19 @@ function ramadan(now,today){
 const adhan=new Audio("adhan.mp3");let on=store("adhan")==="1",last="",cache="";
 if(window.caches)(async()=>{try{const c=await caches.open("quran-audio");let r=await c.match("adhan.mp3");if(!r){r=await fetch("adhan.mp3");if(!r.ok)return;await c.put("adhan.mp3",r.clone())}adhan.src=URL.createObjectURL(await r.blob())}catch(e){}})();
 const label=()=>$("ad").textContent=on?"🔔 الأذان مفعل (اضغط للإيقاف)":"🔕 تفعيل الأذان";label();
-$("ad").onclick=()=>{on=!on;store("adhan",on?"1":"0");label();adhan.pause();adhan.currentTime=0;if(on)adhan.play().catch(()=>{on=false;label();$("ad").textContent="ملف adhan.mp3 غير موجود أو تعذّر تشغيله"})};
+let ready=false;
+const unlock=()=>{if(!on||ready||!adhan.paused)return;adhan.muted=true;adhan.play().then(()=>{adhan.pause();adhan.currentTime=0;adhan.muted=false;ready=true}).catch(()=>{adhan.muted=false})};
+addEventListener("click",unlock);
+$("ad").onclick=()=>{on=!on;store("adhan",on?"1":"0");label();adhan.pause();adhan.currentTime=0;unlock()};
+const tb=document.createElement("button");tb.className="b";tb.textContent="▶ تجربة صوت الأذان";$("ad").after(tb);
+tb.onclick=e=>{e.stopPropagation();if(adhan.paused){adhan.muted=false;adhan.play().catch(()=>tb.textContent="تعذّر تشغيل adhan.mp3")}else{adhan.pause();adhan.currentTime=0}};
+adhan.onplay=()=>{if(!adhan.muted)tb.textContent="⏹ إيقاف الأذان"};adhan.onpause=()=>tb.textContent="▶ تجربة صوت الأذان";
 function tick(){
   const now=new Date(),today=times(now,loc),pr=today.filter((x,i)=>i!==1);
   let next=pr.find(x=>x[1]>now);
   if(!next){const t=new Date(now);t.setDate(t.getDate()+1);next=times(t,loc)[0]}
   const hit=pr.find(x=>now>=x[1]&&now-x[1]<60000);
-  if(on&&hit&&last!==+hit[1]){last=+hit[1];if($("a"))$("a").pause();adhan.currentTime=0;adhan.play().catch(()=>{})}
+  if(on&&hit&&last!==+hit[1]){last=+hit[1];if($("a"))$("a").pause();adhan.muted=false;adhan.currentTime=0;adhan.play().catch(()=>{})}
   $("hc").textContent="🕌 متبقي على صلاة "+next[0]+": "+left(next[1]-now);
   if($("sl").hidden&&$("rs").hidden)return;
   $("nx").innerHTML="الصلاة القادمة: "+next[0]+"<b>"+left(next[1]-now)+"</b>";
