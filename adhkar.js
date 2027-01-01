@@ -757,3 +757,93 @@ addEventListener("scroll",check,{passive:true});addEventListener("resize",check)
 new MutationObserver(()=>setTimeout(check,50)).observe(hm,{attributes:true,attributeFilter:["hidden"]});
 setTimeout(check,300);
 })();
+
+document.documentElement.classList.add("ok");
+(function(){
+const $=id=>document.getElementById(id),hm=$("hm"),grid=document.querySelector(".g4");
+if(!hm||!grid||$("wr1"))return;
+const st=document.createElement("style");
+st.textContent=`#wr1{border:1px solid var(--line);border-radius:24px;background:var(--card);padding:12px;margin:10px 0}#hm #wr1 button{margin:4px;font-size:.9rem}#wr1 .done{background:var(--g)!important;color:var(--a)!important;font-weight:700}
+#hm .shr{display:block;width:100%;margin:10px 0;background:linear-gradient(100deg,#d8b455,#f6dc96)!important;color:#10281f!important;border:0!important;border-radius:28px!important;font-weight:700;padding:12px!important}.shr small{display:block;font-weight:400}`;
+document.head.append(st);
+let log={};try{log=JSON.parse(localStorage.getItem("wird"))||{}}catch(e){}
+const key=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const ar=v=>v.toLocaleString("ar-EG");
+const total=f=>Object.values(log).filter(x=>x[f]).length;
+const streak=()=>{let n=0,o=log[key(0)]?0:1;while(log[key(o)]&&(log[key(o)].r||log[key(o)].h)){n++;o++}return n};
+const box=document.createElement("div");box.id="wr1";grid.before(box);
+function draw(){
+  const t=log[key(0)]||{};box.innerHTML="<b>🌱 وردي وحفظي اليوم</b><div></div><small>أيام متتالية: "+ar(streak())+" · أيام القراءة: "+ar(total("r"))+" · أيام الحفظ: "+ar(total("h"))+"</small>";
+  [["r","قرأت وردي"],["h","حفظت اليوم"]].forEach(([f,l])=>{const b=document.createElement("button");b.textContent=(t[f]?"✅ ":"○ ")+l;if(t[f])b.className="done";
+    b.onclick=()=>{const k=key(0);log[k]=log[k]||{};log[k][f]=!log[k][f];if(!log[k].r&&!log[k].h)delete log[k];try{localStorage.setItem("wird",JSON.stringify(log))}catch(e){}draw()};box.children[1].append(b)});
+}
+draw();
+const msg="الدال على الخير كفاعله 🤍\nتطبيق أنوار التلاوة: القرآن والأذكار ومواقيت الصلاة\nhttps://tinyurl.com/anwar-altilawa";
+const sh=document.createElement("button");sh.className="shr";sh.innerHTML="📤 شارك التطبيق<small>الدال على الخير كفاعله</small>";
+sh.onclick=()=>{const wa=()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+  navigator.share?navigator.share({text:msg}).catch(e=>{if(e.name!=="AbortError")wa()}):wa()};
+box.after(sh);
+})();
+(function(){
+const $=id=>document.getElementById(id),grid=document.querySelector(".g4");
+if(!grid||$("hf")||typeof N==="undefined")return;
+const st=document.createElement("style");
+st.textContent=`#hf{max-width:640px;margin:auto;padding:14px;text-align:center}#hf h2{color:var(--g)}
+#hf button,#hf select,#hf input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px}#hf select option{color:#111}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:right;font-size:.85rem}.fm label>*{width:100%}.fm .f2{grid-column:1/-1}
+#hf .w{width:100%;margin-top:8px}#hf .go{background:var(--g);color:var(--a);font-weight:700}
+.hp{background:#fffaf0;color:#1c1408;border:3px double #b08d3c;border-radius:18px;padding:14px;margin:12px 0;font-family:"Amiri Quran",Amiri,serif;font-size:1.5rem;line-height:2.5}
+.hp span{cursor:pointer;border-radius:8px}.hp span.on{background:#f4dc8f}.hp.hide span{color:transparent;text-shadow:0 0 12px #1c1408aa}`;
+document.head.append(st);
+$("az").insertAdjacentHTML("beforebegin",'<section id="hf" hidden></section>');
+const R=[["الحصري (مناسب للحفظ)","Husary_64kbps"],["السديس","Abdurrahmaan_As-Sudais_64kbps"],["العفاسي","Alafasy_64kbps"]];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const au=new Audio(),pad=n=>String(n).padStart(3,"0"),ar=v=>v.toLocaleString("ar-EG");
+let q=[],qi=0,on=false,timer=0,cur={s:114,f:1,t:6,rp:3,all:1,gap:1,r:0};
+function stop(){on=false;clearTimeout(timer);au.pause();const b=$("pb");if(b)b.textContent="▶ ابدأ التكرار"}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const text=async n=>{const c=window.caches&&await caches.open("quran-text");
+  if(c){const all=await c.match("https://api.alquran.cloud/v1/quran/quran-uthmani");if(all)return(await all.json()).data.surahs[n-1].ayahs}
+  const u="https://api.alquran.cloud/v1/surah/"+n+"/quran-uthmani";let r=c&&await c.match(u);if(!r){r=await fetch(u);if(!r.ok)throw 0;if(c)await c.put(u,r.clone())}return(await r.json()).data.ayahs};
+const src=n=>"https://everyayah.com/data/"+R[cur.r][1]+"/"+pad(cur.s)+pad(n)+".mp3";
+function play(){if(!on)return;const n=q[qi];au.src=src(n);au.play().catch(()=>{});
+  document.querySelectorAll(".hp span").forEach(x=>x.classList.toggle("on",+x.dataset.n===n));
+  const s=document.querySelector(".hp span.on");if(s)s.scrollIntoView({block:"center",behavior:"smooth"});$("hs").textContent="الآية "+ar(n)+" · "+ar(qi+1)+" من "+ar(q.length)}
+au.onended=()=>{if(!on)return;const wait=cur.gap?au.duration*1000*1.2:300;if(cur.gap)$("hs").textContent="🎙️ ردّد الآن…";
+  timer=setTimeout(()=>{if(++qi>=q.length){stop();$("hs").textContent="✅ انتهى التكرار، أحسنت";return}play()},wait)};
+au.onerror=()=>{if(on){stop();$("hs").textContent="تعذّر تشغيل الصوت، تأكد من الإنترنت"}};
+async function page(){
+  stop();cur=Object.assign(cur,get("hifz",{}));const z=$("hf");z.innerHTML="";
+  const back=el("button","w","➜ رجوع للرئيسية");back.onclick=()=>$("th").click();z.append(back,el("h2","","🎓 حفظ القرآن"));
+  const fm=el("div","fm");z.append(fm);
+  const field=(label,node,c)=>{const l=el("label",c,label);l.append(node);fm.append(l);return node};
+  const sel=(opts,v)=>{const s=el("select");opts.forEach(([t,val])=>s.add(new Option(t,val)));s.value=v;return s};
+  const su=field("السورة",sel(N.map((n,i)=>[(i+1)+". "+n,i+1]),cur.s),"f2");
+  const num=v=>{const i=el("input");i.type="number";i.min=1;i.value=v;return i};
+  const from=field("من الآية",num(cur.f)),to=field("إلى الآية",num(cur.t));
+  const rp=field("تكرار كل آية",sel([1,3,5,7,10].map(x=>[x,x]),cur.rp)),all=field("تكرار المقطع",sel([1,2,3,5].map(x=>[x,x]),cur.all));
+  const rc=field("القارئ",sel(R.map((x,i)=>[x[0],i]),cur.r),"f2");
+  const gp=field("وقفة لأردّد بعد القارئ",sel([["نعم",1],["لا",0]],cur.gap),"f2");
+  const pb=el("button","w go","▶ ابدأ التكرار");pb.id="pb";const status=el("p","","");status.id="hs";
+  const hide=el("button","w","🙈 إخفاء النص للتسميع"),done=el("button","w","✅ حفظت هذا المقطع"),list=el("p","",""),pane=el("div","hp","جارٍ التحميل…");
+  z.append(pb,status,pane,hide,done,list);
+  const saved=()=>{const h=get("hifzDone",[]);list.textContent=h.length?"محفوظاتك: "+h.join("، "):""};saved();
+  let ay=[],ver=0;
+  const read=()=>{cur={s:+su.value,f:Math.max(1,+from.value||1),t:+to.value||1,rp:+rp.value,all:+all.value,r:+rc.value,gap:+gp.value};
+    if(ay.length){cur.f=Math.min(cur.f,ay.length);cur.t=Math.min(Math.max(cur.t,cur.f),ay.length);from.value=cur.f;to.value=cur.t}put("hifz",cur)};
+  const show=()=>{read();pane.innerHTML="";ay.slice(cur.f-1,cur.t).forEach(v=>{let t=v.text.replace(/\uFEFF/g,"").trim();if(v.numberInSurah===1&&cur.s!==1&&cur.s!==9)t=t.split(/\s+/).slice(4).join(" ");
+    const s=el("span","",t+" ﴿"+ar(v.numberInSurah)+"﴾ ");s.dataset.n=v.numberInSurah;pane.append(s)})};
+  const load=async()=>{stop();const me=++ver;ay=[];read();pane.textContent="جارٍ التحميل…";try{const a=await text(cur.s);if(me!==ver)return;ay=a;show()}catch(e){pane.textContent="تعذّر تحميل النص، اتصل بالإنترنت"}};
+  su.onchange=()=>{from.value=1;to.value=5;load()};[from,to,rc].forEach(i=>i.onchange=()=>{stop();if(ay.length)show()});[rp,all,gp].forEach(i=>i.onchange=()=>{stop();read()});
+  pb.onclick=()=>{if(on)return stop();if(!ay.length)return load();read();q=[];for(let k=0;k<cur.all;k++)for(let n=cur.f;n<=cur.t;n++)for(let j=0;j<cur.rp;j++)q.push(n);qi=0;on=true;if($("a"))$("a").pause();pb.textContent="⏹ إيقاف";play()};
+  hide.onclick=()=>{hide.textContent=pane.classList.toggle("hide")?"👁️ إظهار النص":"🙈 إخفاء النص للتسميع"};
+  done.onclick=()=>{read();const t=N[cur.s-1]+" ("+cur.f+"-"+cur.t+")",h=get("hifzDone",[]);if(!h.includes(t))h.push(t);put("hifzDone",h);saved();done.textContent="🌟 بارك الله فيك، حُفظ";
+    const b=[...document.querySelectorAll("#wr1 button")].find(x=>x.textContent==="○ حفظت اليوم");if(b)b.click()};
+  await load();
+}
+const hideAll=()=>{stop();$("hf").hidden=true};
+document.querySelectorAll("#bar button").forEach(b=>b.addEventListener("click",hideAll));
+const b=document.createElement("button");b.className="x";
+b.innerHTML='<i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg></i><span>حفظ القرآن</span>';
+b.onclick=()=>{$("th").click();$("hm").hidden=true;$("hf").hidden=false;page();scrollTo(0,0)};grid.prepend(b);
+})();
