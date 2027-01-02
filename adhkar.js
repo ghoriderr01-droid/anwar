@@ -847,3 +847,24 @@ const b=document.createElement("button");b.className="x";
 b.innerHTML='<i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg></i><span>حفظ القرآن</span>';
 b.onclick=()=>{$("th").click();$("hm").hidden=true;$("hf").hidden=false;page();scrollTo(0,0)};grid.prepend(b);
 })();
+(function(){
+if(typeof R==="undefined"||typeof draw!=="function"||typeof play!=="function")return;
+const base="https://archive.org/download/20240220_20240220_2227/";
+const F={1:base+"001%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%D8%A9%20%F0%9F%8E%A7%F0%9F%8E%A7%F0%9F%8E%A4%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%AD%D8%B3%D8%A7%D9%85%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D9%8A.mp3",
+17:base+"055%20%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%AD%D8%B3%D8%A7%D9%85%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D9%8A%20%23%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1%20%D9%83%D8%A7%D9%85%D9%84%D9%87.mp3",
+24:base+"024%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%86%D9%88%D8%B1%20%D9%83%D8%A7%D9%85%D9%84%D9%87%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%AD%D8%B3%D8%A7%D9%85%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D9%8A.mp3"};
+R.push({name:"حسام عبدالباقي",url:base,s:[1,17,24],files:F,icon:"🎙️",color:"#1f6f5c"});
+const a=document.getElementById("a"),op=play;
+play=function(i,n){op(i,n);const f=R[i].files;if(f&&f[n]){a.src=f[n];if(typeof mark==="function")mark(a.src);a.play().catch(()=>{})}};
+const sa=document.getElementById("saveall"),os=sa&&sa.onclick;
+if(sa)sa.onclick=e=>{if(typeof r!=="undefined"&&R[r].files){sa.textContent="احفظ كل سورة بزر الحفظ";return}if(os)os.call(sa,e)};
+draw();
+})();
+(function(){
+if(typeof R==="undefined"||typeof draw!=="function")return;
+const x=R.find(y=>y.name.includes("مسعد"));
+if(!x||x.url)return;
+x.url="https://archive.org/download/010_20221110/";
+x.s=[10,15,19,23,25,29,32,49,67,73,78,87,88,100,107,112,113,114];
+draw();
+})();
